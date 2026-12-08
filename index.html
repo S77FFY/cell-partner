@@ -5,12 +5,12 @@
   This game and its code, art and writing may not be copied, modified,
   redistributed or rehosted without written permission from the author.
 -->
-<html lang="en" data-build="CP·Ben Stiff @ Room46.uk·0.1.3·2026-12-06·arm5ph">
+<html lang="en" data-build="CP·Ben Stiff @ Room46.uk·0.1.6·2026-12-07·s1lnt6">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="app-repo" content="cell-partner">
-<meta name="app-version" content="0.1.3">
+<meta name="app-version" content="0.1.6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -228,6 +228,12 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 .lvbox{background:rgba(10,6,14,.72);border:2px solid #fff;border-radius:12px;padding:5px 9px 6px;display:flex;flex-direction:column;gap:3px}
 .lvbox b{font:900 15px/1 var(--tf);letter-spacing:.4px}
 .lvbox .hrt{width:17px;height:15px}
+.hudr{display:flex;align-items:center;gap:8px}
+.snd{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:rgba(10,6,14,.72);display:grid;place-items:center;padding:0;cursor:pointer;opacity:.85}
+.snd.on{background:#ff2d8a;opacity:1}
+.snd:active{transform:scale(.92)}
+.snd.talk{animation:sndTalk .8s ease-in-out infinite}
+@keyframes sndTalk{0%,100%{box-shadow:0 0 0 0 rgba(255,45,138,.8)}50%{box-shadow:0 0 0 8px rgba(255,45,138,0)}}
 .rec{background:rgba(10,6,14,.8);border:2px solid #fff;border-radius:999px;padding:6px 11px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px}
 .rec i{width:9px;height:9px;border-radius:50%;background:#ff3b30;animation:blink 1s infinite}
 .rec.low{background:#b3121f}
@@ -277,6 +283,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 .mx{width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.6);color:#fff;font-size:18px;font-weight:800}
 .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:900 21px/1.15 var(--tf);color:#fff;text-shadow:2px 2px 0 #000;letter-spacing:.3px}
 .ms{background:rgba(0,0,0,.7);border:2px solid #fff;border-radius:999px;padding:6px 12px;font-weight:800;font-variant-numeric:tabular-nums}
+#sheet button small{display:block;font-size:12.5px;font-weight:500;opacity:.6;margin-top:2px}
+#sheet button[disabled]{opacity:.4}
 .pscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 6px}
 .pscroll .pgr{flex:none;overflow:visible;margin-bottom:6px}
 .pscroll .sec{display:inline-block;margin:6px 0 8px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
@@ -342,7 +350,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
 </style>
 </head>
 <body>
-<div id="app" data-build="CP·Ben Stiff @ Room46.uk·0.1.3·2026-12-06·arm5ph">
+<div id="app" data-build="CP·Ben Stiff @ Room46.uk·0.1.6·2026-12-07·s1lnt6">
   <canvas id="cv"></canvas>
   <div id="safe"></div>
 
@@ -379,7 +387,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
   <section id="s-call" class="scr"><div class="callw" id="callw"></div></section>
 
   <section id="s-scene" class="scr">
-    <div class="hud"><div class="lvbox" id="lvbox"></div><div class="rec" id="rec" hidden></div></div>
+    <div class="hud"><div class="lvbox" id="lvbox"></div><div class="hudr"><button class="snd" id="snd" aria-label="Voices off"></button><div class="rec" id="rec" hidden></div></div></div>
     <div id="tap"></div>
     <div id="choices"></div>
   </section>
@@ -403,8 +411,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appeara
  * No copying, modification, redistribution or rehosting without written permission.
  */
 'use strict';
-const VERSION = '0.1.3';
-const BUILD = 'CP·Ben Stiff @ Room46.uk·0.1.3·2026-12-06·arm5ph';
+const VERSION = '0.1.6';
+const BUILD = 'CP·Ben Stiff @ Room46.uk·0.1.6·2026-12-07·s1lnt6';
 // Opt-in domain lock. Leave both empty to allow any host.
 const LOCK_HOST = '';   // e.g. 's77ffy.github.io'
 const HOME_URL = '';    // e.g. 'https://s77ffy.github.io/cell-partner/'
@@ -480,6 +488,7 @@ const PEOPLE = {
   sarge: { sex: 'm', skin: '#9c6b48', sh: '#7a4f32', hair: 'beanie', hc: '#3f4c3a', hs: '#2a3328', hh: '#5b6b52', eye: '#3a2a1a', brow: '#a4a4a0', beard: '#bdbab3', outfit: 'jacket', oc: '#56623f', os: '#3a442b' }
 };
 PEOPLE.casieGlam = Object.assign({}, PEOPLE.casie, { outfit: 'top', oc: '#d81e3c', os: '#9b0f28', hoops: '#f4c84a' });
+PEOPLE.casieOut = Object.assign({}, PEOPLE.casie, { outfit: 'tee', oc: '#a3a9b0', os: '#7f868e', hoops: '#f4c84a' });
 PEOPLE.masonCam = PEOPLE.mason;
 PEOPLE.mason.mStub = true;
 PEOPLE.tiny = { sex: 'm', skin: '#f2c7a5', sh: '#d39a76', hair: 'bun', hc: '#c4561e', hs: '#8a3510', hh: '#f08a4b', eye: '#3f8f4f', brow: '#b0481a', beard: '#c4561e', outfit: 'aloha', oc: '#16a3a0', os: '#0c7a77', mala: true };
@@ -1121,6 +1130,7 @@ function bgFor(key, g, W, H, o){
     case 'lola': return bgLola(g, W, H);
     case 'hall': return bgHall(g, W, H);
     case 'porch': return bgPorch(g, W, H, o);
+    case 'gate': return bgGate(g, W, H, o);
     default: g.fillStyle = '#222'; g.fillRect(0, 0, W, H);
   }
 }
@@ -1196,7 +1206,9 @@ function drawTitle(g, W, H, t){
   g.fillStyle = '#ff2d8a'; g.fillText('PARTNER', W * 0.02, big * 0.52);
   g.lineWidth = 2; g.strokeStyle = '#fff'; g.strokeText('PARTNER', W * 0.02, big * 0.52);
   const cw = g.measureText('CELL').width;
-  g.save(); g.translate(-W * 0.1 + cw / 2 + big * 0.42, -big * 0.6); g.rotate(0.25); const hs = big / 30; g.scale(hs, hs); g.translate(-12, -12);
+  const wig = UI.lockTap ? Math.max(0, 1 - (performance.now() - UI.lockTap) / 380) : 0;
+  g.save(); g.translate(-W * 0.1 + cw / 2 + big * 0.42, -big * 0.6); g.rotate(0.25 + Math.sin(wig * 22) * 0.28 * wig); const hs = big / 30; g.scale(hs, hs); g.translate(-12, -12);
+  { const m = g.getTransform(), dp = m.a ? Math.hypot(m.a, m.b) / hs : 1; UI.lockPt = { x: (m.a * 12 + m.c * 12 + m.e) / dp, y: (m.b * 12 + m.d * 12 + m.f) / dp, r: Math.max(28, 15 * hs) }; }
   const hp = new Path2D('M12 21s-7.6-4.7-9.6-9.4C1.1 8.3 3.2 4.8 6.7 4.8c2.1 0 3.7 1.2 5.3 3.1 1.6-1.9 3.2-3.1 5.3-3.1 3.5 0 5.6 3.5 4.3 6.8C19.6 16.3 12 21 12 21z');
   g.lineWidth = 4.5 / hs * 1.6; g.strokeStyle = '#000'; g.stroke(hp); g.fillStyle = '#ffe14d'; g.fill(hp);
   g.beginPath(); g.arc(12, 12, 3.2, 0, 7); g.fillStyle = '#000'; g.fill();
@@ -1262,6 +1274,48 @@ function drawEndArt(g, W, H, t){
   const s = Math.min(W / 250, H / 560);
   g.save(); g.translate(W * 0.36, H * 0.70); g.scale(s, s); drawPerson(g, PEOPLE.mason, S && S.flags.forced ? 'sad' : 'soft', { blink: blinkAt(t, 0), look: [3, -3], turn: 1 }); g.restore();
   tone(g, 0, H * 0.5, W, H, .25);
+}
+
+function drawPickupTruck(g, x, y, w, night){
+  const h = w * 0.38, body = night ? '#24497a' : '#2f6db5';
+  rr(g, x, y + h * 0.36, w, h * 0.42, 10); g.fillStyle = body; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+  rr(g, x + w * 0.42, y, w * 0.34, h * 0.5, 12); g.fill(); g.stroke();
+  rr(g, x + w * 0.47, y + h * 0.07, w * 0.12, h * 0.26, 4); g.fillStyle = night ? '#1b2a44' : '#9fd3ff'; g.fill(); g.stroke();
+  rr(g, x + w * 0.61, y + h * 0.07, w * 0.12, h * 0.26, 4); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 8, y + h * 0.46); g.lineTo(x + w * 0.4, y + h * 0.46); g.stroke();
+  for(const wx of [x + w * 0.2, x + w * 0.8]){ ell(g, wx, y + h * 0.8, h * 0.2, h * 0.2, '#16161a', 3); ell(g, wx, y + h * 0.8, h * 0.08, h * 0.08, '#9aa3ad', 2); }
+  ell(g, x + w * 0.97, y + h * 0.5, w * 0.02, h * 0.06, night ? '#ffe9a8' : '#fff7d6', 1.6);
+}
+function bgGate(g, W, H, o){
+  const night = o && o.night;
+  const sky = g.createLinearGradient(0, 0, 0, H * 0.45);
+  if(night){ sky.addColorStop(0, '#0b1640'); sky.addColorStop(1, '#2d2a55'); } else { sky.addColorStop(0, '#7cc4ff'); sky.addColorStop(1, '#ffe9c2'); }
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  ell(g, W * 0.16, H * 0.1, W * (night ? 0.03 : 0.06), W * (night ? 0.03 : 0.06), night ? '#fff6d8' : '#fff3c4');
+  const by = H * 0.15, bh = H * 0.22;
+  g.fillStyle = night ? '#4a4a55' : '#bdb6a8'; g.fillRect(W * 0.04, by, W * 0.92, bh); g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(W * 0.04, by, W * 0.92, bh);
+  g.fillStyle = night ? '#3a3a44' : '#a59e90'; g.fillRect(W * 0.04, by, W * 0.92, bh * 0.12);
+  for(let x = W * 0.09; x < W * 0.9; x += W * 0.085) for(let r = 0; r < 2; r++){ g.fillStyle = night ? '#ffd27a' : '#2d3340'; g.fillRect(x, by + bh * (0.24 + r * 0.34), W * 0.016, bh * 0.2); }
+  rr(g, W * 0.27, by + bh * 0.66, W * 0.46, bh * 0.2, 4); g.fillStyle = '#ece7da'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+  txt(g, 'PALMETTO COUNTY DETENTION', W * 0.5, by + bh * 0.76, `900 ${Math.max(8, Math.round(W * 0.022))}px ${UIF}`, '#3a3a44');
+  const tx = W * 0.87; g.fillStyle = night ? '#55555f' : '#c9c2b4'; g.fillRect(tx - W * 0.03, H * 0.06, W * 0.06, H * 0.3); g.strokeStyle = INK; g.lineWidth = 2.4; g.strokeRect(tx - W * 0.03, H * 0.06, W * 0.06, H * 0.3);
+  rr(g, tx - W * 0.06, H * 0.03, W * 0.12, H * 0.055, 3); g.fillStyle = night ? '#3a3a44' : '#8d8676'; g.fill(); g.stroke();
+  g.fillStyle = night ? '#ffd27a' : '#2d3340'; g.fillRect(tx - W * 0.045, H * 0.042, W * 0.09, H * 0.022);
+  g.fillStyle = night ? '#24402c' : '#6aa84f'; g.fillRect(0, H * 0.37, W, H * 0.17);
+  g.fillStyle = night ? '#2a2a30' : '#5d5a58'; g.fillRect(0, H * 0.54, W, H * 0.46);
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 4; for(let x = W * 0.1; x < W * 1.1; x += W * 0.24){ g.beginPath(); g.moveTo(x, H * 0.6); g.lineTo(x - W * 0.06, H); g.stroke(); }
+  const fy0 = H * 0.32, fy1 = H * 0.55;
+  g.save(); g.beginPath(); g.rect(0, fy0, W, fy1 - fy0); g.clip();
+  g.strokeStyle = night ? 'rgba(170,175,185,.55)' : 'rgba(215,220,226,.8)'; g.lineWidth = 1.3; g.beginPath();
+  for(let x = -H; x < W + H; x += 13){ g.moveTo(x, fy0); g.lineTo(x + (fy1 - fy0), fy1); g.moveTo(x, fy1); g.lineTo(x + (fy1 - fy0), fy0); }
+  g.stroke(); g.restore();
+  g.fillStyle = '#9aa3ad'; g.strokeStyle = INK; g.lineWidth = 1.6; for(let x = 0; x <= W + 1; x += W * 0.14){ g.fillRect(x - 3, fy0 - 6, 6, fy1 - fy0 + 6); g.strokeRect(x - 3, fy0 - 6, 6, fy1 - fy0 + 6); }
+  g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(0, fy0); g.lineTo(W, fy0); g.stroke();
+  g.strokeStyle = '#d0d5da'; g.lineWidth = 1.5; for(let x = 0; x < W; x += 15){ g.beginPath(); g.arc(x + 7, fy0 - 9, 7.5, 0, 7); g.stroke(); }
+  rr(g, W * 0.6, fy0 + (fy1 - fy0) * 0.24, W * 0.22, (fy1 - fy0) * 0.24, 3); g.fillStyle = '#ffd60a'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke();
+  txt(g, 'RELEASE', W * 0.71, fy0 + (fy1 - fy0) * 0.36, `900 ${Math.max(9, Math.round(W * 0.032))}px ${TITLEF}`, INK);
+  drawPickupTruck(g, W * 0.02, H * 0.66, W * 0.66, night);
+  tone(g, 0, H * 0.6, W, H, .2);
 }
 
 // ===================== ART: ITEMS, ICONS, CARDS, PHOTOS =====================
@@ -1836,14 +1890,15 @@ function freshState(){
     devOffset: 0, voices: false, speed: 1, ch1: 0, endSeen: 0, inbox: [], notesNew: 0, flowerSrc: '', ringing: null,
     mk: { started: 0, roof: 0, rs: 0, paint: null, paintDone: 0, ps: 0, stairs: 0, ss: 0, table: null, feng: 0, chi: 0, tinyCalled: 0, tinyHere: 0, visitSeen: 0, revealed: 0 },
     pet: { fed: t - 9 * 3600000, mist: t - 5 * 3600000, lamp: 1, lampAt: t, aH: 0, aM: 0, everFed: 0 },
-    body: { sweat: 0, freshUntil: 0, shavedAt: 0, pumpUntil: 0, showers: 0 }, gym: { sessions: 0, best: 0, last: 0 }
+    body: { sweat: 0, freshUntil: 0, shavedAt: 0, pumpUntil: 0, showers: 0 }, gym: { sessions: 0, best: 0, last: 0 },
+    pk: { done: 0, diner: 0, late: 0, at: 0, lateFrom: 0 }
   };
 }
 function save(){ if(!S) return; try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 function loadSave(){
   try{
     const j = localStorage.getItem(SAVE_KEY);
-    if(j){ const o = JSON.parse(j); if(o && o.v === 1){ const f = freshState(), s = Object.assign(f, o); for(const k of ['threads', 'unread', 'sugg', 'mk', 'pet', 'body', 'gym']) s[k] = Object.assign(freshState()[k], o[k] || {}); if(!o.pet){ const t = Date.now() + (s.devOffset || 0); Object.assign(s.pet, { fed: t - 9 * 3600000, mist: t - 5 * 3600000, lampAt: t }); } return s; } }
+    if(j){ const o = JSON.parse(j); if(o && o.v === 1){ const f = freshState(), s = Object.assign(f, o); for(const k of ['threads', 'unread', 'sugg', 'mk', 'pet', 'body', 'gym', 'pk']) s[k] = Object.assign(freshState()[k], o[k] || {}); if(!o.pet){ const t = Date.now() + (s.devOffset || 0); Object.assign(s.pet, { fed: t - 9 * 3600000, mist: t - 5 * 3600000, lampAt: t }); } return s; } }
   }catch(e){}
   return null;
 }
@@ -1957,7 +2012,8 @@ function loveWidget(){ return `<div class="k">Casie</div><div class="lv">${LEVEL
 function releaseWidget(){
   const ms = S.releaseAt - now();
   if(ms > 0) return `<div class="k">She's out</div><div class="big2">${esc(fmtDur(ms))}</div><div class="sm">${esc(dayWord(S.releaseAt))} at ${esc(fmtClock(S.releaseAt))}</div><div class="sm">${jobsDone()}/${jobsTotal()} jobs done</div>`;
-  return `<div class="k">Release day</div><div class="big2">She's out</div><div class="sm">Chapter 2 lands in the next build.</div>`;
+  if(S.pk.done) return `<div class="k">Home</div><div class="big2">She's home</div><div class="sm">Chapter 2 lands in the next build.</div>`;
+  return `<div class="k">Release day</div><div class="big2">She's out</div><div class="sm">${S.loc === 'jail' ? 'Go get her' : "Waiting at Rosie's Diner"}</div>`;
 }
 function renderHome(){
   UI.view = 'home'; UI.app = null; UI.viewer = null; UI.cardOpen = null; setSbar(false); setMode('wall');
@@ -2151,6 +2207,7 @@ function appNotes(){
       ${chk(houseDone(), 'Clean the house' + (S.done.mess || S.done.mirror ? ` <small>(${S.done.mess ? 'mess sorted' : 'mess'} · ${S.done.mirror ? 'mirror done' : 'mirror'})</small>` : ''))}
       ${chk(S.done.flowers, 'Flowers. NOT gas station.')}
       ${chk(S.done.clothes, "Her clothes from Lola's")}
+      ${chk(S.pk.done, 'Pick me up at the gate. 9 AM. DON\'T be late.' + (S.pk.done && S.pk.diner ? ' <small>(you were late)</small>' : ''))}
       <div style="margin-top:10px;font-weight:700;color:${ms > 0 ? '#d70015' : '#1f9d55'}">${ms > 0 ? `She's out ${esc(dayWord(S.releaseAt).toLowerCase())} at ${esc(fmtClock(S.releaseAt))} · ${esc(fmtDur(ms))} left` : "She's out."}</div></div>`;
     if(S.flags.pen) html += `<div class="note"><h3>Back of a pizza box</h3>Flowers: sunflowers + something pink. NO roses, NO lilies.<br>Clothes: red dress · white sneakers (NOT heels) · gold hoops · denim jacket</div>`;
     if(S.mk.started){ const pn = paintOf(S.mk.paint), tb = tableOf(S.mk.table); html += `<div class="note"><h3>Tiny's list</h3>
@@ -2168,6 +2225,7 @@ function appNotes(){
 const PLACES = [
   { id: 'home', n: 'Home', s: 'Beach shack, Gulf Shore Rd', c: '#1f9bff', i: 'H', d: '' },
   { id: 'store', n: "Pelican Pete's", s: 'Home & hardware · 9am to 9pm', c: '#0a9396', i: 'P', d: '1.6 mi' },
+  { id: 'jail', n: 'Palmetto County Jail', s: 'Release gate', c: '#5b6b7a', i: 'J', d: '6.2 mi' },
   { id: 'florist', n: 'Petal Pushers Florist', s: 'Open 8am to 8pm', c: '#ff2d8a', i: 'PP', d: '2.1 mi' },
   { id: 'gas', n: 'Gas-n-Go', s: 'Open 24 hours · snacks, flowers, card packs', c: '#ff7a1a', i: 'G', d: '0.8 mi' },
   { id: 'lola', n: "Lola's place", s: 'Westbrook Apts #214', c: '#8e2de2', i: 'L', d: '3.4 mi' }
@@ -2177,17 +2235,20 @@ function placeStatus(p){
   if(p.id === 'florist'){ if(S.done.flowers) return ['Flowers bought', 'open']; return floristOpen(t) ? ['Open now', 'open'] : ['Closed · opens 8am', 'shut2']; }
   if(p.id === 'lola') return S.done.clothes ? ['Bag packed', 'open'] : ['Lola is home', 'open'];
   if(p.id === 'gas') return ['Open now', 'open'];
+  if(p.id === 'jail'){ if(releasedNow()) return [S.loc === 'jail' ? 'She should be out' : "She's waiting at Rosie's Diner", 'shut2']; return jailGoOpen(t) ? [`She walks out at ${fmtClock(S.releaseAt)}`, 'open'] : [`Release day, ${dayWord(S.releaseAt)} ${fmtClock(S.releaseAt)}`, '']; }
   if(p.id === 'store'){ if(storeDone()) return ['Paint and table bought', 'open']; return storeOpen(t) ? ['Open now', 'open'] : ['Closed · opens 9am', 'shut2']; }
   const hj = homeJobs(); return [`${hj[0]}/${hj[1]} jobs at home`, hj[0] >= hj[1] ? 'open' : ''];
 }
 function appMaps(){
   if(UI.sub === 'chores') return choresView();
-  const rows = PLACES.filter(p => p.id !== 'store' || S.mk.started).map(p => {
+  if(UI.sub === 'gate') return gateView();
+  const rows = PLACES.filter(p => (p.id !== 'store' || S.mk.started) && (p.id !== 'jail' || pickupPending())).map(p => {
     const [st, cl] = placeStatus(p); const here = S.loc === p.id;
     const locked = S.beat === 'new' && p.id !== 'home';
-    const closed = (p.id === 'florist' && !floristOpen(now()) && !S.done.flowers) || (p.id === 'store' && !storeOpen(now()) && !storeDone());
+    const closed = (p.id === 'florist' && !floristOpen(now()) && !S.done.flowers) || (p.id === 'store' && !storeOpen(now()) && !storeDone()) || (p.id === 'jail' && !jailGoOpen(now()) && !releasedNow());
     let act;
     if(p.id === 'home') act = here ? `<button class="btn" data-a="chores">House</button>` : `<button class="btn" data-a="go" data-p="home">Go</button>`;
+    else if(p.id === 'jail' && here) act = `<button class="btn" data-a="gate">Gate</button>`;
     else if(here) act = (p.id === 'florist' && S.done.flowers) || (p.id === 'lola' && S.done.clothes) || (p.id === 'store' && (storeDone() || !storeOpen(now()))) ? `<span class="pill here">You're here</span>` : `<button class="btn" data-a="enter" data-p="${p.id}">Enter</button>`;
     else act = `<button class="btn" data-a="go" data-p="${p.id}" ${locked || closed ? 'disabled' : ''}>Go</button>`;
     return `<div class="place"><div class="pi" style="background:${p.c}">${p.i}</div><div class="t"><b>${esc(p.n)}</b><div class="s">${esc(p.s)}${p.d ? ' · ' + p.d : ''}</div><div class="s ${cl}">${esc(st)}</div></div>${act}</div>`;
@@ -2292,12 +2353,14 @@ const ACT = {
   chores(){ UI.sub = 'chores'; renderApp(); },
   play(d){ startMini(d.g); },
   callout(d){ callOut(d.w); },
-  voices(){ S.voices = !S.voices; save(); if(S.voices) speak('m', 'Voices on.'); renderApp(); },
+  voices(){ setVoices(!S.voices); if(S.voices) speak('m', 'Voices on.'); renderApp(); },
   speed(d){ S.speed = +d.v; save(); renderApp(); },
   reset(){ if(UI.confirmReset){ wipeSave(); location.reload(); } else { UI.confirmReset = true; renderApp(); } },
   ver(){ UI.devTaps++; if(UI.devTaps >= 5){ UI.devOpen = true; renderApp(); } },
   dev(d){ devAction(d.v); },
   tiny(){ playTinyVisit(); },
+  gate(){ if(releasedNow()) startPickup(); else { UI.sub = 'gate'; renderApp(); } },
+  waitgate(){ skipTo(S.releaseAt, 'Waiting...'); },
   lamp(){ petLamp(); renderApp(); },
   mist(){ petMist(); renderApp(); },
   feed(){ if(S.loc === 'home') startMini('feed'); }
@@ -2307,23 +2370,26 @@ function bindPhone(){
 }
 
 // ---------- skip time (tap the clock) ----------
-function nextMorning(t){ const d = new Date(t); if(d.getHours() >= 9) d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return d.getTime(); }
+function nextMorning(t){ const d = new Date(t); if(d.getHours() >= 8) d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return d.getTime(); }
 function openSkip(){
   if(!S || UI.scr !== 'phone' || UI.lockHold || $('.sleep')) return;
-  const target = nextMorning(now());
-  const warn = !S.ch1 && S.beat === 'free' && target >= S.releaseAt ? `<br>She gets out at ${esc(fmtClock(S.releaseAt))}. Any job you haven't done stays undone.` : '';
+  const t = now(), target = nextMorning(t), pend = pickupPending() && t < S.releaseAt, atGate = pend && S.loc === 'jail';
+  const past = target >= S.releaseAt || t + 3600000 >= S.releaseAt, relDay = pend && target < S.releaseAt && S.releaseAt - target < 12 * 3600000;
+  let warn = '';
+  if(!S.ch1 && S.beat === 'free' && past) warn += `<br>She gets out at ${esc(fmtClock(S.releaseAt))}. Any job you haven't done stays undone.`;
+  if(pend && !atGate && past) warn += `<br>Skip past ${esc(fmtClock(S.releaseAt))} without being at the gate and she'll be waiting for you. Not happy.`;
   const sh = $('#sheet');
-  sh.innerHTML = `<div class="sh"><div class="g"><div class="hd"><b>Skip ahead?</b>Mason sleeps it off and the clock jumps forward.${warn}</div>
-    <button data-s="morning">Next morning · ${esc(dayWord(target))} ${esc(fmtClock(target))}</button><button data-s="hour">One hour</button></div>
+  sh.innerHTML = `<div class="sh"><div class="g"><div class="hd"><b>Skip ahead?</b>${atGate ? 'Mason waits by the truck.' : 'Mason sleeps it off and the clock jumps forward.'}${warn}</div>
+    ${atGate ? `<button data-s="gate">Wait for her · ${esc(fmtClock(S.releaseAt))}</button>` : ''}<button data-s="morning">${relDay ? 'Release morning' : 'Next morning'} · ${esc(dayWord(target))} ${esc(fmtClock(target))}</button><button data-s="hour">One hour</button></div>
     <div class="g"><button class="cx" data-s="cancel">Cancel</button></div></div>`;
   sh.classList.add('on');
 }
 function closeSkip(){ const sh = $('#sheet'); sh.classList.remove('on'); sh.innerHTML = ''; }
-function skipTo(target){
+function skipTo(target, label){
   closeSkip();
   const from = now(), span = Math.max(0, target - from);
   const ov = document.createElement('div'); ov.className = 'sleep';
-  ov.innerHTML = '<div><div class="z">Z Z Z</div><div class="ck" id="sk-ck"></div><div class="dw" id="sk-dw"></div></div>';
+  ov.innerHTML = `<div><div class="z">${label || 'Z Z Z'}</div><div class="ck" id="sk-ck"></div><div class="dw" id="sk-dw"></div></div>`;
   $('#app').appendChild(ov);
   const t0 = performance.now(), dur = 1700;
   const run = () => {
@@ -2344,6 +2410,7 @@ function bindSkip(){
     const k = b.dataset.s;
     if(k === 'cancel') closeSkip();
     else if(k === 'hour') skipTo(now() + 3600000);
+    else if(k === 'gate') skipTo(S.releaseAt, 'Waiting...');
     else skipTo(nextMorning(now()));
   });
 }
@@ -2421,7 +2488,7 @@ function hideChoices(){ const b = $('#choices'); b.innerHTML = ''; b.onclick = n
 function endScene(){
   D.on = false; D.bub = null; D.line = null; hideChoices(); $('#rec').hidden = true;
   $$('#fx .moment').forEach(m => m.remove());
-  if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  spkHush();
   const cb = D.onEnd; D.onEnd = null; if(cb) cb();
 }
 function cutCall(){
@@ -2444,7 +2511,7 @@ function updateScene(dt){
     if(rem <= 0 && !D.cut) cutCall();
   }
 }
-function renderHUD(){ $('#lvbox').innerHTML = `<b>${LEVELS[S.lvl - 1].toUpperCase()}</b>${heartsHTML()}`; $('#rec').hidden = !D.callEnd; }
+function renderHUD(){ $('#lvbox').innerHTML = `<b>${LEVELS[S.lvl - 1].toUpperCase()}</b>${heartsHTML()}`; $('#rec').hidden = !D.callEnd; const b = $('#snd'); if(b){ b.innerHTML = S.voices ? SPK_ON : SPK_OFF; b.classList.toggle('on', !!S.voices); b.setAttribute('aria-label', S.voices ? 'Voices on' : 'Voices off'); } }
 function updateHUDTimer(rem){
   const s = Math.max(0, Math.ceil(rem / 1000));
   if(s === D.lastSec) return; D.lastSec = s;
@@ -2613,28 +2680,101 @@ function sexyTime(){
 }
 
 // ---------- voices ----------
-let VOICES = null;
+let VOICES = null, SPK_U = null, SPK_OK = false;
+const SPK_ON = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15.5 8.5c1.1 1 1.7 2.2 1.7 3.5s-.6 2.5-1.7 3.5M18 6c1.9 1.6 2.9 3.6 2.9 6s-1 4.4-2.9 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPK_OFF = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
 function pickVoices(){
-  const vs = speechSynthesis.getVoices(); if(!vs.length) return null;
+  const vs = speechSynthesis.getVoices(); if(!vs || !vs.length) return null;
   const by = f => vs.find(f);
   const en = by(v => /en[-_]US/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || vs[0];
-  const male = by(v => /^en/i.test(v.lang) && /(Alex|Fred|Daniel|Aaron|Tom|Male|Guy|David|Mark|Reed|Rocko)/i.test(v.name)) || en;
-  const fem = by(v => /en[-_]US/i.test(v.lang) && /(Samantha|Female|Zira|Allison|Ava|Susan|Karen|Nicky)/i.test(v.name)) || en;
+  const mre = /(Aaron|Alex|Fred|Evan|Nathan|Tom|Reed|Rocko|Male|Guy|David|Mark|Gordon|Arthur|Daniel)/i;
+  const male = by(v => /en[-_]US/i.test(v.lang) && mre.test(v.name)) || by(v => /^en/i.test(v.lang) && mre.test(v.name)) || en;
+  const fem = by(v => /en[-_]US/i.test(v.lang) && /(Samantha|Female|Zira|Allison|Ava|Susan|Karen|Nicky|Zoe)/i.test(v.name)) || en;
   const latina = by(v => /es[-_](US|MX)/i.test(v.lang)) || by(v => /^es/i.test(v.lang)) || fem;
   return { m: male, c: latina, l: fem, g: male, t: male, r: en };
+}
+function spkSession(on){ try{ if(navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto'; }catch(e){} }
+// iPhone silent switch: it mutes game sound and the phone's own voice, but never a media player.
+// Same fix as Ben Crusoe: one audio player, started by a tap and reused, plays a loop of silence
+// while someone is talking, so iOS treats the page as media playback and the voices come through.
+const SPK_SIL = (() => { try{
+  const sr = 8000, n = sr / 2, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => { for(let i = 0; i < 4; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}catch(e){ return 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; } })();
+const SPK_PL = (() => { try{ const a = new Audio(); a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.preload = 'auto'; a.loop = true; a.src = SPK_SIL; return a; }catch(e){ return null; } })();
+const SPK_A = { ok: false, busy: false, hold: false, stop: 0 };
+function spkPlayer(){
+  // inside a tap: start the shared player once, so iOS lets it play again later without one
+  if(!SPK_PL || SPK_A.ok || SPK_A.busy) return;
+  SPK_A.busy = true;
+  try{
+    const p = SPK_PL.play();
+    (p && p.then ? p : Promise.resolve()).then(() => { SPK_A.ok = true; if(!SPK_A.hold) SPK_PL.pause(); }).catch(() => {}).finally(() => { SPK_A.busy = false; });
+  }catch(e){ SPK_A.busy = false; }
+}
+function spkHold(on){
+  // keep the media channel open while a line is spoken; returns true if the player is only just starting
+  if(!SPK_PL) return false;
+  clearTimeout(SPK_A.stop);
+  if(!on){ SPK_A.stop = setTimeout(() => { SPK_A.hold = false; try{ SPK_PL.pause(); }catch(e){} }, 1500); return false; }
+  SPK_A.hold = true;
+  if(SPK_A.busy) return true;
+  if(!SPK_A.ok || !SPK_PL.paused) return false;
+  try{
+    if('mediaSession' in navigator && window.MediaMetadata && !navigator.mediaSession.metadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Cell Partner', artist: 'Character voices' });
+    const p = SPK_PL.play(); if(p && p.catch) p.catch(() => {});
+  }catch(e){}
+  return true;
+}
+function spkTalk(on){ const b = $('#snd'); if(b) b.classList.toggle('talk', !!on); }
+function spkHush(){
+  // stop talking now: no voice, no player, no pulse
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  spkTalk(false); clearTimeout(SPK_A.stop); SPK_A.hold = false;
+  try{ if(SPK_PL && !SPK_PL.paused) SPK_PL.pause(); }catch(e){}
+}
+function unlockSpeech(){
+  // iPhones only let a page make sound after a tap: start the player and speak a silent blip inside it
+  if(!('speechSynthesis' in window)) return;
+  spkSession(true); spkPlayer();
+  if(SPK_OK) return;
+  try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); SPK_OK = true; }catch(e){}
 }
 function speak(who, text){
   if(!S || !S.voices || !('speechSynthesis' in window) || who === 'n' || !text) return;
   try{
-    if(!VOICES) VOICES = pickVoices(); if(!VOICES) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(text).replace(/[^\p{L}\p{N}\s.,!?'’\-:;]/gu, ''));
+    spkSession(true);
+    if(!VOICES) VOICES = pickVoices();
+    const clean = String(text).replace(/[^\p{L}\p{N}\s.,!?'’\-:;¿¡]/gu, '').trim(); if(!clean) return;
+    const u = new SpeechSynthesisUtterance(clean);
     const cfg = { m: [.55, .96], c: [1.05, 1.02], l: [1.18, 1.05], g: [.45, .88], t: [.4, .9], r: [.8, .95] }[who] || [1, 1];
-    u.voice = VOICES[who] || VOICES.r; u.pitch = cfg[0]; u.rate = cfg[1];
-    speechSynthesis.speak(u);
+    const v = VOICES && (VOICES[who] || VOICES.r);
+    if(v){ u.voice = v; u.lang = v.lang; } else u.lang = who === 'c' ? 'es-US' : 'en-US';
+    u.pitch = cfg[0]; u.rate = cfg[1]; u.volume = 1;
+    u.onstart = () => { if(SPK_U === u) spkTalk(true); };
+    u.onend = u.onerror = () => { if(SPK_U === u){ spkTalk(false); spkHold(false); } };
+    SPK_U = u;
+    const starting = spkHold(true);
+    const go = () => { try{ if(SPK_U !== u) return; speechSynthesis.speak(u); if(speechSynthesis.paused) speechSynthesis.resume(); }catch(e){} };
+    if(speechSynthesis.speaking || speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(go, 160); }
+    else if(starting) setTimeout(go, 140);
+    else go();
   }catch(e){}
 }
-function bindScene(){ $('#tap').addEventListener('click', sceneTap); }
+function setVoices(on){
+  S.voices = !!on; save();
+  if(on){ unlockSpeech(); }
+  else { spkHush(); spkSession(false); }
+  const b = $('#snd'); if(b){ b.innerHTML = S.voices ? SPK_ON : SPK_OFF; b.classList.toggle('on', S.voices); b.setAttribute('aria-label', S.voices ? 'Voices on' : 'Voices off'); }
+}
+function toggleSceneVoices(e){
+  if(e){ e.stopPropagation(); e.preventDefault(); }
+  setVoices(!S.voices);
+  if(S.voices && D.line && D.line.s && D.line.s !== 'n') speak(D.line.s, D.line.t);
+}
+function bindScene(){ $('#tap').addEventListener('click', sceneTap); $('#snd').addEventListener('click', toggleSceneVoices); }
 
 // ===================== STORY: CHAPTER 1 — INSIDE =====================
 const SC_CALL = { top: 'casie', topBg: 'jail', topProp: 'receiver', bot: 'mason', botBg: 'house', botProp: 'mobileL', phone: true, topEx: 'mad', botEx: 'nervous' };
@@ -2900,7 +3040,7 @@ function afterCall(id){
   touchContact();
   if(id === 'call1'){
     S.beat = 'free'; S.notesNew = 1;
-    schedule('mari1', now() + 18000); schedule('lola1', now() + 50000); schedule('tiny1', now() + 95000);
+    schedule('mari1', now() + 18000); schedule('lola1', now() + 50000); schedule('tiny1', now() + 95000); schedule('mariRemind', S.releaseAt - 3600000);
     save(); goHome();
     notify({ ico: 'notes', app: 'Notes', title: "Casie's list", text: 'Clean the house. Flowers, NOT gas station. Her clothes from Lola.', go: () => openApp('notes') });
   } else if(id === 'call2'){ S.flags.call2 = 1; save(); goHome(); }
@@ -2953,7 +3093,7 @@ function inmateReply(id){
   })[id] || 'Mm.';
 }
 function suggestions(k){
-  if(k === 'casie') return S.sugg.casie ? [{ id: 'omw', t: 'On my way. 🌻' }, { id: 'here', t: "Already outside. Look left." }] : [];
+  if(k === 'casie') return S.sugg.casie && pickupPending() ? [{ id: 'omw', t: 'On my way. 🌻' }, { id: 'here', t: 'So sorry. Coming now!' }] : [];
   if(k === 'mari') return S.sugg.mari ? [{ id: 'step', t: "He's beautiful. Tell her I'm going to be around. For real." }, { id: 'back', t: 'Cute kid. Not mine though, Mari.' }] : [];
   if(k === 'lola') return S.sugg.lola ? [{ id: 'omw', t: 'On my way soon.' }, { id: 'thx', t: 'Thanks, Lola. Seriously.' }] : [];
   if(k === 'tiny') return tinySugg();
@@ -2970,7 +3110,7 @@ function sendSuggestion(th, i){
   }
   if(th === 'casie'){
     addMsg('casie', 'me', s.t); S.sugg.casie = null;
-    schedule('reply', now() + 8000, { th: 'casie', x: s.id === 'omw' ? 'Hurry up. I\'m starving and I\'m not waiting in this parking lot all day. 😤💕' : '...Okay. You\'re actually here. Don\'t make it weird. 🙄💕' });
+    schedule('reply', now() + 8000, { th: 'casie', x: s.id === 'omw' ? 'Hurry up. I\'m starving and I\'m not waiting in this parking lot all day. 😤💕' : 'You better be. This diner coffee is a crime. ☕😤' });
     touchContact(); save(); renderApp(); return;
   }
   if(th === 'lola'){
@@ -3026,7 +3166,7 @@ function cardFx(id){
 // ---------- places ----------
 function goPlace(p){
   if(p === S.loc){ if(p === 'home'){ UI.sub = 'chores'; renderApp(); } return; }
-  const label = { home: 'Home', florist: 'Petal Pushers', gas: 'Gas-n-Go', lola: 'Westbrook Apts', store: "Pelican Pete's" }[p];
+  const label = { home: 'Home', florist: 'Petal Pushers', gas: 'Gas-n-Go', lola: 'Westbrook Apts', store: "Pelican Pete's", jail: 'Palmetto County Jail' }[p];
   driveTo(label, () => { S.loc = p; save(); arrive(p); });
 }
 function arrive(p){
@@ -3038,6 +3178,7 @@ function arrive(p){
   }
   if(p === 'gas'){ startMini('gas'); return; }
   if(p === 'store'){ if(storeOpen(now()) && !storeDone()) startMini('store'); else goHome(); return; }
+  if(p === 'jail'){ if(releasedNow()) startPickup(); else { show('phone'); openApp('maps', { sub: 'gate' }); } return; }
   if(p === 'lola'){
     if(S.done.clothes){ goHome(); return; }
     playScene(SC_LOLA, LOLA1, () => startMini('outfit'));
@@ -3052,6 +3193,7 @@ function busy(){ return UI.scr === 'scene' || UI.scr === 'call' || UI.scr === 'm
 function processQueue(){
   if(!S || !S.adult) return;
   const t = now(), b = busy();
+  if(!b && S.loc === 'jail' && t >= S.releaseAt && pickupPending() && !UI.pkOn){ startPickup(); return; }
   if(S.beat === 'free' && t >= S.releaseAt && !b){ unqueue('call'); forcedEnd(); return; }
   for(const q of S.queue.slice()){
     if(q.at > t) continue;
@@ -3069,6 +3211,7 @@ function processQueue(){
     else if(q.kind === 'reply') deliver(q.data.th, q.data.x);
     else if(q.kind === 'lolaAfter') deliver('lola', q.data.x);
     else if(q.kind === 'tiny1') deliverTiny1();
+    else if(q.kind === 'mariRemind') deliverMariRemind();
     else if(q.kind === 'tinyArrive') tinyArrive();
     else if(q.kind === 'reveal') deliverReveal();
   }
@@ -3076,6 +3219,7 @@ function processQueue(){
     S.flags.outText = 1; S.sugg.casie = 1;
     addMsg('casie', 'them', 'Mari gave me her old phone. Save this number.');
     deliver('casie', "I'm OUT. Where you at, cabrón? 😏");
+    if(pickupPending() && S.loc !== 'jail') schedule('reply', t + 60000, { th: 'casie', x: "I'm at Rosie's Diner across the road. Come get me. ☕🙄" });
   }
   if(S.beat !== 'new'){ checkTiny(); if(slowTick()) petAlerts(); }
   if(b || S.ch1 || S.beat === 'new') return;
@@ -3085,13 +3229,7 @@ function processQueue(){
     else { schedule('call', nextOpen(t), { id: 'call3' }); deliver('inmate', "Phones are off till 7. I'll call you first thing. Don't oversleep, cabrón."); }
   }
 }
-function forcedEnd(){
-  let pen = 0; if(!houseDone()) pen += 8; if(!S.done.flowers) pen += 8; if(!S.done.clothes) pen += 8;
-  if(S.mk.started) pen += Math.min(12, (5 - mkCount()) * 3);
-  if(!S.flags.call3) pen += 4;
-  if(pen) addLove(-pen);
-  S.flags.forced = 1; finishChapter(true);
-}
+function forcedEnd(){ releasePenalty(); finishChapter(true); }
 function finishChapter(forced, part){
   S.ch1 = 1; S.beat = 'done'; S.endSeen = 1; save();
   show('end'); setMode('end');
@@ -3099,10 +3237,11 @@ function finishChapter(forced, part){
   const flowers = S.done.flowers ? (S.flowerSrc === 'gas' ? 'Gas station' : S.score.flowers >= 0.8 ? 'Perfect' : S.flags.funeral ? 'Funeral flowers' : 'Decent') : 'None';
   const tot = S.posts.reduce((a, p) => a + postLikes(p), 0);
   const pn = paintOf(S.mk.paint), tb = tableOf(S.mk.table);
-  const sub = part === 'home' ? 'The shack is a home now.' + (ms > 0 ? ' She gets out ' + esc(dayWord(S.releaseAt).toLowerCase()) + ' at ' + esc(fmtClock(S.releaseAt)) + '.' : '') : forced ? 'Release day came before you were ready.' : 'Complete. She gets out ' + esc(dayWord(S.releaseAt).toLowerCase()) + ' at ' + esc(fmtClock(S.releaseAt)) + '.';
+  const sub = part === 'out' ? (S.pk.diner ? `She's home. You were ${esc(fmtLate(S.pk.late))} late picking her up.` : "She's home. You were at the gate when she walked out.") : part === 'home' ? 'The shack is a home now.' + (ms > 0 ? ' She gets out ' + esc(dayWord(S.releaseAt).toLowerCase()) + ' at ' + esc(fmtClock(S.releaseAt)) + '.' : '') : forced ? 'Release day came before you were ready.' : 'Complete. She gets out ' + esc(dayWord(S.releaseAt).toLowerCase()) + ' at ' + esc(fmtClock(S.releaseAt)) + '.';
   const mkRows = S.mk.started ? `<li><span>Shack fixed up</span><b>${mkCount()}/5</b></li><li><span>Bedroom</span><b>${pn && S.mk.paintDone ? esc(pn.n) : 'Not painted'}</b></li><li><span>Coffee table</span><b>${tb ? esc(tb.n) : 'Cable spool'}</b></li><li><span>Feng shui</span><b>${S.mk.feng ? 'Chi ' + pct(S.mk.chi) : 'Not yet'}</b></li>` : '';
-  $('#endw').innerHTML = `<div class="ebox"><h2>${part === 'home' ? 'Home sweet home' : 'Chapter 1: Inside'}</h2><div class="sub">${sub}</div>
+  $('#endw').innerHTML = `<div class="ebox"><h2>${part === 'out' ? 'Chapter 1 complete' : part === 'home' ? 'Home sweet home' : 'Chapter 1: Inside'}</h2><div class="sub">${sub}</div>
     <ul><li><span>Relationship</span><b>${LEVELS[S.lvl - 1]} ${'♥'.repeat(S.lvl)}</b></li>
+    ${part === 'out' ? `<li><span>Picked up</span><b>${S.pk.diner ? esc(fmtLate(S.pk.late)) + ' late' : 'On time'}</b></li>` : ''}
     <li><span>House</span><b>${houseDone() ? Math.round(houseScore() * 100) + '% clean' : 'Still a pigsty'}</b></li>
     <li><span>Flowers</span><b>${esc(flowers)}</b></li>
     <li><span>Her bag</span><b>${S.done.clothes ? Math.round(S.score.clothes * 4) + '/4 right' : 'Not packed'}</b></li>
@@ -3113,7 +3252,7 @@ function finishChapter(forced, part){
     <li><span>Cards</span><b>${S.cards.length}/24</b></li>
     <li><span>Flex hearts</span><b>${tot}</b></li>
     <li><span>Cash left</span><b>${money(S.cash)}</b></li></ul>
-    <div class="nx">${S.lvl >= 2 ? "She's talking to you again. In Chapter 2 you play as Casie: release day, then the Everglades." : "She's still cold. You'll keep playing Mason until she warms up."}${ms > 0 ? ` Release day starts in ${esc(fmtDur(ms))}.` : ''} Chapter 2 lands in the next build.</div></div>
+    <div class="nx">${part === 'out' ? 'Chapter 2: Bonnie & Clyde lands in the next build. You play as Casie.' : `${S.lvl >= 2 ? "She's talking to you again." : "She's still cold. Make it count on release day."}${pickupPending() ? (ms > 0 ? ` She walks out in ${esc(fmtDur(ms))}. Be at the jail gate by ${esc(fmtClock(S.releaseAt))}, it's on Maps.` : " She's out. Go and get her, the jail's on Maps.") : ''}`}</div></div>
     <button class="big pink" id="end-ok">Back to the phone</button>`;
   $('#end-ok').onclick = () => { S.loc = 'home'; save(); goHome(); };
 }
@@ -3354,6 +3493,238 @@ function bodyCallLines(){
   ] });
   else if(petHunger() < 30) out.push({ s: 'm', e: 'nervous', t: 'Pickles is... hungry.' }, { s: 'c', e: 'mad', t: 'FEED THE DINOSAUR, MASON.' }, { love: -1 });
   return out;
+}
+
+// ===================== RELEASE DAY: PICK HER UP =====================
+const SC_GATE = { top: 'casieOut', topBg: 'gate', bot: 'mason', botBg: 'gate', topEx: 'neutral', botEx: 'smile' };
+const SC_SHACK = { top: 'casieGlam', topBg: 'house', bot: 'mason', botBg: 'house', topEx: 'soft', botEx: 'smile' };
+const SC_SHACK_SWEATS = Object.assign({}, SC_SHACK, { top: 'casieOut' });
+
+function dayStart(t){ const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function jailGoOpen(t){ return t >= dayStart(S.releaseAt) + 5 * 3600000; }
+function pickupPending(){ return !!S && S.beat !== 'new' && !S.pk.done; }
+function lateMins(){ const from = Math.max(S.releaseAt, S.pk.lateFrom || 0); return Math.max(0, Math.round((now() - from) / 60000)); }
+function fmtLate(m){ return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; }
+
+function releasePenalty(){
+  let pen = 0; if(!houseDone()) pen += 8; if(!S.done.flowers) pen += 8; if(!S.done.clothes) pen += 8;
+  if(S.mk.started) pen += Math.min(12, (5 - mkCount()) * 3);
+  if(!S.flags.call3) pen += 4;
+  if(pen) addLove(-pen);
+  S.flags.forced = 1; S.ch1 = 1; S.beat = 'done'; save();
+}
+function deliverMariRemind(){
+  if(!pickupPending() || S.loc === 'jail' || releasedNow()) return;
+  deliver('mari', `She's out at ${fmtClock(S.releaseAt)}. Be at that gate EARLY. Don't you dare be late, Marine. 🙏`);
+}
+function startPickup(){
+  if(!pickupPending() || UI.pkOn) return;
+  UI.pkOn = true;
+  if(S.beat === 'free') releasePenalty();
+  unqueue('call');
+  S.flags.outText = 1;
+  S.pk.diner = now() > S.releaseAt + 120000 ? 1 : 0;
+  S.pk.late = S.pk.diner ? Math.max(1, lateMins()) : 0;
+  S.pk.at = now(); S.loc = 'jail'; save();
+  playScene(SC_GATE, [() => pickupScript()], () => {
+    S.loc = 'home'; save();
+    playScene(S.done.clothes ? SC_SHACK : SC_SHACK_SWEATS, [() => shackScript()], () => {
+      S.pk.done = 1; S.sugg.casie = null; UI.pkOn = false; save();
+      finishChapter(!!S.flags.forced, 'out');
+    });
+  });
+}
+
+// ---------- at the gate ----------
+function pickupScript(){
+  const out = [], late = S.pk.late;
+  if(!S.pk.diner){
+    out.push({ s: 'n', t: `Palmetto County Jail. ${fmtClock(S.releaseAt)}. The gate buzzes. She walks out squinting at the sun.` });
+    out.push(S.lvl >= 2 ? { s: 'c', e: 'soft', t: '...You came.' } : { s: 'c', e: 'cold', t: 'Huh. You actually showed up.' });
+    out.push({ choice: [
+      { t: "Wouldn't miss it.", e: 'smile', then: [{ s: 'c', e: 'smirk', t: 'Six months says you would.' }, { s: 'c', e: 'soft', t: "...But you're here." }, { love: 3 }] },
+      { t: 'You look good.', e: 'flirty', then: [{ s: 'c', e: 'laugh', t: "I look like county. Don't lie." }, { s: 'c', e: 'smirk', t: '...Keep lying.' }, { love: 2 }] }
+    ] });
+  } else {
+    const cups = Math.min(9, 1 + Math.floor(late / 30));
+    out.push({ s: 'n', t: `Rosie's Diner, across the road from the jail. ${fmtLate(late)} late.` });
+    out.push({ s: 'c', e: 'mad', t: late >= 60 ? `${fmtLate(late)}, Mason. That's ${cups} cups of the worst coffee in Florida.` : "You're late. On the ONE day." });
+    out.push({ choice: [
+      { t: "I'm sorry. I'm here now.", e: 'sad', then: [{ s: 'c', e: 'cold', t: 'Barely.' }] },
+      { t: 'Traffic was crazy.', e: 'nervous', then: [{ s: 'c', e: 'angry', t: 'There is no traffic in Palmetto County, Mason.' }, { love: -2 }] }
+    ] });
+    out.push({ love: -Math.min(15, Math.ceil(late / 10)) });
+  }
+  out.push({ s: 'c', e: 'happy', t: 'Got my hoops back from property. I feel like a person again.' });
+  if(S.done.flowers && S.bouquet){
+    out.push({ s: 'm', e: 'smile', t: 'These are for you.' });
+    if(S.flowerSrc === 'gas') out.push({ s: 'c', e: 'cold', t: 'Gas station flowers. I said NOT gas station, Mason.' }, { love: -2 });
+    else if(S.score.flowers >= 0.8) out.push({ s: 'c', e: 'soft', t: S.bouquet.includes('sun') ? 'Sunflowers. You remembered.' : 'Real flowers. From a real florist.', moment: true }, { love: 3 });
+    else out.push({ s: 'c', e: 'smile', t: "Aww. Okay. They're cute." }, { love: 1 });
+  } else out.push({ s: 'c', e: 'cold', t: 'No flowers? Not even gas station ones?' }, { love: -2 });
+  if(S.done.clothes) out.push({ s: 'm', e: 'neutral', t: "Lola packed your stuff. It's in the truck." }, { s: 'c', e: 'happy', t: "Thank God. I'm burning this sweatshirt." }, { love: 1 });
+  else out.push({ s: 'c', e: 'mad', t: "Wait. Where's my bag from Lola? I have to wear THIS home?" }, { love: -2 });
+  if(isSweaty()) out.push({ s: 'c', e: 'cold', t: 'And why do you smell like a gym bag?' }, { love: -2 });
+  else if(shavedNow()) out.push({ s: 'c', e: 'flirty', t: 'Mm. You shaved. For me?' }, { love: 2 });
+  else if(isFresh()) out.push({ s: 'c', e: 'smirk', t: 'You showered. Look at you.' }, { love: 1 });
+  out.push({ s: 'c', e: 'sad', t: "Can we drive past Mari's? I just want to see him. Even through the window." });
+  out.push({ choice: [
+    { t: "Let's go see him.", e: 'soft', set: { teoDrive: 1 }, then: [{ s: 'c', e: 'soft', t: '...Thank you.' }, { love: 3 }] },
+    { t: "Let's get you home first.", e: 'neutral', then: [{ s: 'c', e: 'sad', t: '...Yeah. Okay.' }] }
+  ] });
+  out.push({ s: 'c', e: 'soft', t: 'Take me home, Mason.' });
+  return out;
+}
+
+// ---------- home to the shack ----------
+function paintSeeLines(){
+  const p = paintOf(S.mk.paint) || PAINTS[3];
+  const L = {
+    flamingo: [{ s: 'c', e: 'shocked', t: 'PINK? You painted the bedroom PINK?' }, { s: 'c', e: 'soft', t: 'I said something pink for the FLOWERS, Mason.' }, { s: 'c', e: 'laugh', t: 'I love it. Shut up. I love it.', moment: true }],
+    sunflower: [{ s: 'c', e: 'shocked', t: 'Yellow. Like my sunflowers.' }, { s: 'c', e: 'soft', t: 'Okay, that is really sweet.', moment: true }],
+    seafoam: [{ s: 'c', e: 'smile', t: 'Seafoam? Okay, beach boy. This is cute.' }],
+    gulf: [{ s: 'c', e: 'smile', t: 'Blue. Calm. I like calm.' }],
+    grey: [{ s: 'c', e: 'cold', t: 'Why is the bedroom the colour of a battleship?' }],
+    marine: [{ s: 'c', e: 'angry', t: 'You painted the bedroom CAMO?', fx: 'shake' }, { s: 'c', e: 'mad', t: "I'm not sleeping in a foxhole." }]
+  }[p.id];
+  return L.concat(p.love ? [{ love: p.love }] : []);
+}
+function shackScript(){
+  const m = S.mk, out = [];
+  if(S.flags.teoDrive) out.push({ s: 'n', t: "They drive past Mari's. A little blond boy in the front window, waving at a cartoon. Casie doesn't say a word the rest of the way." });
+  out.push({ s: 'n', t: 'The beach shack. She stops in the doorway.' });
+  const chime = m.place && m.place.living && m.place.living.some(([k, s]) => k === 'chime' && s === 'door');
+  if(chime) out.push({ s: 'n', t: 'The wind chime sings as she walks in.' }, { s: 'c', e: 'smile', t: "Okay. That's cute." });
+  if(houseDone() && houseScore() > 0.6) out.push({ s: 'c', e: 'shocked', t: "It's... clean? Like actually clean?" }, { love: 2 });
+  else out.push({ s: 'c', e: 'mad', t: 'Mason. There is a pizza box on the TV.' }, { love: -2 });
+  if(m.started){
+    out.push(m.stairs ? { s: 'c', e: 'smile', t: "And the stairs don't scream anymore." } : { s: 'c', e: 'nervous', t: 'These stairs still sound like a horror movie.' });
+    if(!m.roof) out.push({ s: 'c', e: 'cold', t: 'Why is there a bucket on the bed?' }, { love: -3 });
+    if(m.paintDone){
+      if(!m.revealed){ m.revealed = 1; unqueue('reveal'); save(); out.push(...paintSeeLines()); }
+      else out.push({ s: 'c', e: 'soft', t: m.paint === 'flamingo' ? "It's even pinker in person." : 'The bedroom. You really did it.' }, { love: 2 });
+    }
+    if(m.feng && (m.chi || 0) >= 0.8) out.push({ s: 'c', e: 'soft', t: 'The bed faces the door. I can see the door from the pillow.' }, { s: 'c', e: 'sad', t: "Inside, I slept facing the door every night. How did you know?" }, { s: 'm', e: 'soft', t: 'Tiny knew.' }, { s: 'c', e: 'soft', t: 'Tell Tiny I said thank you.', moment: true }, { love: 4 });
+  }
+  if(S.pet.everFed) out.push({ s: 'c', e: 'smirk', t: petHunger() < 30 ? 'Pickles looks hungry, Mason.' : "Hi, Pickles. ...Don't tell anyone I said hi." });
+  if(S.lvl >= 4) out.push({ s: 'c', e: 'flirty', t: 'Come here, Marine.' }, { do: () => sexyTime() });
+  else if(S.lvl === 3) out.push({ s: 'c', e: 'soft', t: 'Come here.' }, { s: 'n', t: 'She kisses him. Six months, gone in a second.' }, { love: 3 });
+  else if(S.lvl === 2) out.push({ s: 'c', e: 'smirk', t: "I'm still sleeping on the couch." }, { s: 'c', e: 'soft', t: '...For tonight.', moment: true });
+  else out.push({ s: 'c', e: 'cold', t: "Couch. Don't get ideas." }, { s: 'c', e: 'smirk', t: "...It's a nice couch, though." });
+  return out;
+}
+
+// ---------- Maps: the release gate ----------
+function gateView(){
+  const ms = S.releaseAt - now();
+  const row = (ok, t) => `<div class="row"><div class="t"><div>${ok ? '✅' : '⬜️'} ${esc(t)}</div></div></div>`;
+  const look = isSweaty() ? 'You smell like a gym' : shavedNow() ? 'Showered and shaved' : isFresh() ? 'Showered' : 'Could use a shower';
+  return `<div class="app">${head('Release gate', true)}<div class="ab">
+    <div class="note" style="text-align:center"><h3>Palmetto County Jail</h3><div style="color:#8e8e93">She walks out at ${esc(fmtClock(S.releaseAt))}</div>
+    <div style="font:900 42px var(--tf);margin:8px 0 2px">${ms > 0 ? esc(fmtDur(ms)) : 'Any second'}</div></div>
+    <div class="cap">What you're bringing</div>
+    <div class="grp">${row(S.done.flowers && S.flowerSrc !== 'gas', S.done.flowers ? (S.flowerSrc === 'gas' ? 'Gas station flowers' : 'Flowers on the seat') : 'No flowers')}${row(S.done.clothes, S.done.clothes ? "Lola's bag in the truck" : 'No bag from Lola')}${row(isFresh() || shavedNow(), look)}</div>
+    <button class="big pink" data-a="waitgate" style="width:100%;margin-top:6px">Wait for her</button></div></div>`;
+}
+
+// ---------- secret chapter jump (tap the title lock 5 times) ----------
+const JUMPS = [
+  { id: 'inside', n: 'Chapter 1 · Inside', d: 'From the first call' },
+  { id: 'shack', n: 'Chapter 1 · The shack', d: "Casie's list done perfectly. Tiny's list next." },
+  { id: 'release', n: 'Chapter 1 · Release day', d: '8:00 AM. Everything done right. Go get her.' },
+  { id: 'ch2', n: 'Chapter 2 · Bonnie & Clyde', d: 'Next build', off: true }
+];
+function openJump(){
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="sh"><div class="g"><div class="hd"><b>Jump to a chapter</b>Starts a new save with the best choices made up to that point. Your current save is replaced.</div>
+    ${JUMPS.map(j => `<button data-j="${j.id}" ${j.off ? 'disabled' : ''}>${esc(j.n)}<small>${esc(j.d)}</small></button>`).join('')}</div>
+    <div class="g"><button class="cx" data-j="cancel">Cancel</button></div></div>`;
+  sh.classList.add('on');
+}
+function pickJump(k){
+  closeSkip();
+  if(k === 'cancel') return;
+  if(!S || !S.adult){ UI.jumpTo = k; UI.newGame = true; show('age'); setMode('title'); return; }
+  jumpNow(k);
+}
+function jumpNow(k){
+  // Presets match a best-choices playthrough (every top option, every heart moment, perfect jobs).
+  UI.jumpTo = null;
+  if(k === 'inside'){ startNewGame(); return; }
+  wipeSave(); S = freshState(); S.adult = true;
+  const rel = k === 'release';
+  if(rel) S.devOffset = (S.releaseAt - 3600000) - Date.now(); // release morning, 8:00 AM
+  const t = now(), at = h => Math.round(t - h * 3600000);
+  const msg = (th, f, x, h, p) => S.threads[th].push({ f, x, at: at(h), p: p || null });
+  const pay = (d, a, h) => { S.wallet.unshift({ t: at(h), d, a: -a }); S.cash = Math.round((S.cash - a) * 100) / 100; };
+  const c1 = rel ? 14.5 : 3, c2 = rel ? 13.5 : 0.25, d = c1 - c2, fl = c2 + d * 0.6, se = c2 + d * 0.55, lo = c2 + d * 0.3;
+  // ---- Part 1: Inside ----
+  S.beat = 'free'; S.loc = 'home';
+  S.calls.push({ k: 'missed', at: at(c1 + .25) }, { k: 'missed', at: at(c1 + .23) }, { k: 'in', at: at(c1), dur: 330 });
+  S.missedSeen = at(c1 + .05);
+  msg('lola', 'them', 'pick up next time she calls. i mean it.', c1 + .1);
+  pay('Collect call · Palmetto County Jail', 4.8, c1);
+  S.photos.push({ id: 'teo1', kind: 'boy', v: 0, at: at(c1 - .005) }, { id: 'teo2', kind: 'boy', v: 1, at: at(c1 - .005) });
+  msg('mari', 'them', "Hey Mason. It's Mari, Casie's sister.", c1 - .005); msg('mari', 'them', 'She made me promise to send you these.', c1 - .005);
+  msg('mari', 'them', '', c1 - .005, 'teo1'); msg('mari', 'them', '', c1 - .005, 'teo2'); msg('mari', 'them', "Swear to God he's your double. 😳", c1 - .005);
+  msg('lola', 'them', 'heard u got the call 👀', c1 - .014); msg('lola', 'them', "come get her stuff whenever. westbrook apts #214. i'm home all day", c1 - .014);
+  msg('mari', 'me', "He's beautiful. Tell her I'm going to be around. For real.", c1 - .03); msg('mari', 'them', "We'll see. Talk is cheap, Marine.", c1 - .033);
+  msg('lola', 'me', 'Thanks, Lola. Seriously.', c1 - .035); msg('lola', 'them', 'mm hm. come get her stuff 💅', c1 - .037);
+  const jail = [['Thinking about you.', "Cool. I'm thinking about this nasty-ass oatmeal."], ["I meant it. I'm sorry. For all of it.", 'I know. Keep proving it.'], ['Mari sent pictures of Teo. He looks happy.', "He's always happy. He gets that from me."]];
+  jail.forEach(([a], i) => { msg('inmate', 'me', a, c1 - .04 - i * .005); pay('InmateLink message', 2.99, c1 - .04 - i * .005); });
+  jail.forEach(([, b], i) => msg('inmate', 'them', b, c1 - .09 - i * .015));
+  S.inmateSent = { miss: 1, sorry: 1, teo: 1 }; S.msgRewards = 3;
+  S.done = { mess: 1, mirror: 1, flowers: 1, clothes: 1 }; S.score = { mess: 1, mirror: 1, flowers: 1, clothes: 1 };
+  pay('Cash for Sarge', 20, fl + .02); S.sarge = 1;
+  S.bouquet = ['sun', 'peony', 'baby']; S.bouquetName = "sunflowers, pink peonies and baby's breath"; S.flowerSrc = 'florist'; pay('Petal Pushers Florist', 40, fl);
+  const sid = 'ph' + uid();
+  S.photos.push({ id: sid, kind: 'selfie', loc: 'house', pose: 'smile', flowers: ['sun', 'peony', 'baby'], clean: true, at: at(se), wall: null, sweat: false, pumped: false, sent: 1 });
+  msg('inmate', 'me', '', se, sid); pay('InmateLink photo', 2.99, se);
+  msg('inmate', 'them', "Are those SUNFLOWERS?? Okay. Okay. Don't let it go to your head.", se - .05);
+  S.posts.push({ id: 'po' + uid(), ph: sid, cap: 'Flowers for someone special 🌻', at: at(se - .01), base: 92, flowers: true });
+  S.outfit = ['dress', 'sneakers', 'hoopsG', 'denim'];
+  msg('lola', 'them', 'good job packing marine 👌', lo - .02);
+  S.calls.push({ k: 'in', at: at(c2), dur: 220 }); pay('Collect call · Palmetto County Jail', 4.8, c2);
+  Object.assign(S.flags, { ownedUp: 1, pen: 1, knewFlowers: 1, promised: 1, steppedUp: 1, sarge: 1, selfieSent: 1, posted: 1, lolaLoyal: 1, selfieSeen: 1, call2: 1 });
+  S.cards = ['cg', 'st', 'ss', 'sg', 'rv']; S.moments = 7;
+  S.lvl = 2; S.lp = 21; S.lastContact = at(c2);
+  if(!rel){
+    // Part 2 starts now: Tiny texts his list in a moment
+    schedule('tiny1', t + 2500); schedule('mariRemind', S.releaseAt - 3600000);
+  } else {
+    // ---- Part 2: The shack, all done, plus Casie's last call. Now 8:00 AM release morning ----
+    const tl = c1 - .026;
+    msg('tiny', 'them', 'HALE. Word is Casie gets out tomorrow 👀', tl);
+    msg('tiny', 'them', "Real talk. You can't bring a woman back to that beachfront bachelor pad. Roof leaks. Stairs scream. Your coffee table is a cable spool.", tl);
+    msg('tiny', 'them', "Fix the roof. Paint the bedroom (NOT camo. Think about what SHE likes). Fix those stairs. Get a real coffee table. Pelican Pete's has paint and tables.", tl);
+    msg('tiny', 'them', 'Then I come over with my compass and we feng shui the place. 🧭☯️', tl);
+    msg('tiny', 'me', 'On it. Thanks, brother.', tl - .03); msg('tiny', 'them', "Semper fi. Don't fall off the roof. 🪜", tl - .032);
+    pay("Pelican Pete's", 133, 13.2);
+    msg('tiny', 'them', 'Roof, paint, stairs, table? Look at you. On my way. 🚚🧭', 12.55);
+    Object.assign(S.mk, { started: 1, roof: 1, rs: 1, paint: 'flamingo', paintDone: 1, ps: 1, stairs: 1, ss: 1, table: 'otto', feng: 1, chi: 1, tinyCalled: 1, tinyHere: 1, visitSeen: 1, revealed: 1, doneAt: at(12.4),
+      place: { living: [['couch', 'rwall'], ['table', 'centre'], ['tv', 'lwall'], ['tank', 'wealth'], ['chime', 'door'], ['neon', 'garage']], bedroom: [['bed', 'cmd'], ['stand', 'nsL'], ['stand', 'nsR'], ['mirror', 'mside'], ['candles', 'love'], ['bells', 'garage']] } });
+    S.photos.push({ id: 'room1', kind: 'room', paint: 'flamingo', table: 'otto', chi: 1, at: at(12.4) });
+    S.gym = { sessions: 1, best: 48, last: at(12.3) };
+    S.body = { sweat: 0, freshUntil: at(12.2 - 8), shavedAt: at(12.2), pumpUntil: at(12.3 - 3), showers: 1 };
+    S.pet = Object.assign(S.pet, { fed: at(.05), mist: at(.05), lamp: 1, lampAt: at(c1), aH: 0, aM: 0, everFed: 1 });
+    S.calls.push({ k: 'in', at: at(12), dur: 220 }); pay('Collect call · Palmetto County Jail', 4.8, 12);
+    Object.assign(S.flags, { kaneNo: 1, showered: 1, call3: 1 });
+    S.cards.push('hr', 'rm', 'bm', 'ih', 'nv'); S.moments = 14;
+    S.ch1 = 1; S.beat = 'done'; S.endSeen = 1; S.lvl = 3; S.lp = 12; S.lastContact = at(12);
+    schedule('mariRemind', t + 3000);
+  }
+  save(); show('phone'); renderHome(); setTimeout(processQueue, 400);
+}
+function bindJump(){
+  $('#sheet').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if(b && !b.disabled) pickJump(b.dataset.j); });
+  let n = 0, last = 0;
+  $('#s-title').addEventListener('click', e => {
+    const L = UI.lockPt; if(!L || e.target.closest('button')) return;
+    const r = $('#cv').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if(Math.hypot(x - L.x, y - L.y) > L.r) return;
+    const t = performance.now(); if(t - last > 3000) n = 0; last = t; n++; UI.lockTap = t;
+    if(n >= 5){ n = 0; openJump(); }
+  });
 }
 
 // ===================== MINI-GAMES =====================
@@ -4546,6 +4917,7 @@ function tick(){
     if(UI.view === 'lock' && slow % 15 === 0) renderLock();
     if(UI.view === 'home' && slow % 20 === 0){ const w = $('#w-rel'); if(w) w.innerHTML = releaseWidget(); }
     if(UI.app === 'terra' && slow % 30 === 0) renderApp();
+    if(UI.app === 'maps' && UI.sub === 'gate' && slow % 5 === 0) renderApp();
     if(UI.app === 'flex') for(const e of $$('[data-lk]')){ const p = S.posts.find(x => x.id === e.dataset.lk); if(p) e.textContent = postLikes(p); }
     if(UI.app === 'messages' && UI.thread){
       const typing = S.queue.some(q => q.kind === 'reply' && q.data && q.data.th === UI.thread && q.at - now() < 9000);
@@ -4558,6 +4930,11 @@ function resumeGame(){
   if(S.beat === 'new'){ introSequence(); return; }
   const drain = applyDecay();
   if(!S.mk.started && !queued('tiny1')){ schedule('tiny1', now() + 6000); }
+  if(pickupPending()){
+    if(releasedNow() && !S.pk.lateFrom){ S.pk.lateFrom = now(); if(S.flags.outText && S.loc !== 'jail') schedule('reply', now() + 5000, { th: 'casie', x: "I'm at Rosie's Diner across the road. Come get me. ☕🙄" }); }
+    if(!releasedNow() && !queued('mariRemind') && S.releaseAt - 3600000 > now()) schedule('mariRemind', S.releaseAt - 3600000);
+    save();
+  }
   show('phone');
   if(S.inbox.length) renderLock(); else renderHome();
   if(drain) setTimeout(() => loveFx(-drain), 900);
@@ -4572,8 +4949,8 @@ function bindTitle(){
     if(!confirmNew){ confirmNew = true; $('#b-new').textContent = 'Tap again to wipe your save'; return; }
     UI.newGame = true; show('age');
   };
-  $('#b-adult').onclick = () => { if(UI.newGame || !S) startNewGame(); else { S.adult = true; save(); resumeGame(); } };
-  $('#b-minor').onclick = () => { show('minor'); };
+  $('#b-adult').onclick = () => { if(UI.jumpTo){ jumpNow(UI.jumpTo); return; } if(UI.newGame || !S) startNewGame(); else { S.adult = true; save(); resumeGame(); } };
+  $('#b-minor').onclick = () => { UI.jumpTo = null; show('minor'); };
 }
 function boot(){
   if(!hostAllowed()){
@@ -4585,13 +4962,16 @@ function boot(){
   window.addEventListener('resize', resize);
   if(window.visualViewport) window.visualViewport.addEventListener('resize', resize);
   S = loadSave();
-  bindPhone(); bindScene(); bindMini(); bindTitle(); bindSkip(); bindBanner();
+  bindPhone(); bindScene(); bindMini(); bindTitle(); bindSkip(); bindBanner(); bindJump();
   $('#b-go').textContent = S && S.adult ? 'Continue' : 'Play';
   $('#b-new').style.display = S && S.adult ? '' : 'none';
   show('title'); setMode('title');
-  document.addEventListener('visibilitychange', () => { if(document.hidden) save(); });
+  document.addEventListener('visibilitychange', () => { if(document.hidden){ save(); spkHush(); } });
   if('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { VOICES = null; };
-  window.CP = { get S(){ return S; }, UI, D, MG, now, devAction, step, sceneTap, ringCall, goPlace, startMini, processQueue, openSkip, skipTo, nextMorning, finishChapter, goHome, openApp, playTinyVisit, finishMakeover, deliverReveal, makeoverLove, petHunger, jobsDone, allJobsDone, renderApp, show };
+  const unl = () => { if(S && S.voices) unlockSpeech(); };
+  document.addEventListener('touchend', unl, { capture: true, passive: true });
+  document.addEventListener('click', unl, { capture: true });
+  window.CP = { get S(){ return S; }, get SPK(){ return { ok: SPK_A.ok, hold: SPK_A.hold, playing: !!SPK_PL && !SPK_PL.paused, unlocked: SPK_OK }; }, UI, D, MG, now, devAction, step, sceneTap, ringCall, goPlace, startMini, processQueue, openSkip, skipTo, nextMorning, finishChapter, goHome, openApp, playTinyVisit, finishMakeover, deliverReveal, makeoverLove, petHunger, jobsDone, allJobsDone, renderApp, show, startPickup, jumpNow, openJump, pickJump };
   requestAnimationFrame(loop);
 }
 boot();
